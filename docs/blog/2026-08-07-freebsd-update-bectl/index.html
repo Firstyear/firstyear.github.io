@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+        <meta name="description" content="Firstyear&#x27;s blog">
+        
+
+        <title>
+        
+        
+          FreeBSD upgrades with bectl
+        
+        
+        </title>
+
+        
+          <link rel="alternate" type="application/rss+xml" title="RSS" href="https://fy.blackhats.net.au/rss.xml">
+        
+
+        
+            <link rel="stylesheet" href="https://fy.blackhats.net.au/theme.css">
+        
+        
+    </head>
+    <body>
+        <div class="content">
+        
+        
+            <header>
+                <div class="header-left">
+                    <a href="https:&#x2F;&#x2F;fy.blackhats.net.au" class="logo">Firstyear&#x27;s blog-a-log</a>
+                </div>
+                <div class="header-right">
+                    <nav itemscope itemtype="http://schema.org/SiteNavigationElement">
+                      <ul>
+                        
+                        
+                            
+                            <li class="nav">
+                                <a itemprop="url" href="https://fy.blackhats.net.au/pages/">
+                                    <span itemprop="name">Pages</span>
+                                </a>
+                            </li>
+                        
+                            
+                            <li class="nav">
+                                <a itemprop="url" href="https://fy.blackhats.net.au/blog/">
+                                    <span itemprop="name">Blog</span>
+                                </a>
+                            </li>
+                        
+                        
+                        <li class="nav">
+                            <a itemprop="url" href="https://github.com/firstyear">
+                                <img class="icon" src="https:&#x2F;&#x2F;fy.blackhats.net.au/icons/github.svg" alt="Github">
+                            </a>
+                        </li>
+                        
+                        <li class="nav">
+                            <a itemprop="url" href="/rss.xml">
+                                <img class="icon" src="https:&#x2F;&#x2F;fy.blackhats.net.au/rss-logo.png" alt="rss">
+                            </a>
+                        </li>
+                      </ul>
+                    </nav>
+                </div>
+            </header>
+        
+        
+        <main>
+            
+<article itemscope itemtype="http://schema.org/BlogPosting">
+    <div itemprop="headline">
+        <h1>FreeBSD upgrades with bectl</h1>
+        <div class="border"></div>
+        <time datetime="2026-08-07" class="date" itemprop="datePublished">
+            07 Aug 2026
+        </time>
+    </div>
+    <div itemprop="articleBody">
+        <p>The default <a rel="external" href="https://www.freebsd.org/releases/15.1R/upgrading/">FreeBSD upgrade procedure</a> with
+either <code>freebsd-update</code> or distribution sets both operate in the same way - a boot-environment
+is created of the current system state, and then the running system is manipulated inplace
+to perform the upgrade. The created boot-environment is there in case of a failure.</p>
+<p>However, I have grown accustomed to transactional updates be that from Fedora Atomic (yes I'm old)
+or OpenSUSE. I would like to recreate the same experience with FreeBSD. I hope in the future that
+this process becomes official or has some nicer tooling wrapped around it in the future to make
+it more accessible to people.</p>
+<h2 id="freebsd-update">freebsd-update</h2>
+<p>Update the current system, and then reboot into it.</p>
+<pre class="giallo" style="color: #B392F0; background-color: #1F1F1F;"><code data-lang="plain"><span class="giallo-l"><span>export BECTL_NAME=&quot;$(uname -r)_$(date &#39;+%Y-%m-%d&#39;)&quot;</span></span>
+<span class="giallo-l"><span>bectl create -r ${BECTL_NAME}</span></span>
+<span class="giallo-l"><span>bectl mount ${BECTL_NAME} /tmp/${BECTL_NAME}</span></span>
+<span class="giallo-l"><span>freebsd-update -b /tmp/${BECTL_NAME} fetch install</span></span>
+<span class="giallo-l"><span>bectl unmount ${BECTL_NAME}</span></span>
+<span class="giallo-l"><span>bectl activate ${BECTL_NAME}</span></span>
+<span class="giallo-l"><span># reboot</span></span></code></pre>
+<blockquote>
+<p>OPTIONAL: You can use <code>bectl activate -t ${BECTL_NAME}</code> here instead for a one-time reboot, which
+allows a slightly easier rollback path. You just need to remember to run activate again without <code>-t</code>
+once the reboot completes and you are happy.</p>
+</blockquote>
+<p>Begin the 15.1 upgrade process. Normally you need to reboot in the middle, but since we are
+doing this into a boot environment we can avoid this.</p>
+<pre class="giallo" style="color: #B392F0; background-color: #1F1F1F;"><code data-lang="plain"><span class="giallo-l"><span>export BECTL_NAME=&quot;15.1-RELEASE&quot;</span></span>
+<span class="giallo-l"><span>bectl create -r ${BECTL_NAME}</span></span>
+<span class="giallo-l"><span>bectl mount ${BECTL_NAME} /tmp/${BECTL_NAME}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>freebsd-update -b /tmp/${BECTL_NAME} upgrade -r 15.1-RELEASE</span></span>
+<span class="giallo-l"><span>freebsd-update -b /tmp/${BECTL_NAME} install</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span># Needs to be run a second time now for the userland to be updated. Normally this</span></span>
+<span class="giallo-l"><span># is where the reboot would be.</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>freebsd-update -b /tmp/${BECTL_NAME} install</span></span>
+<span class="giallo-l"><span>pkg -c /tmp/${BECTL_NAME} upgrade</span></span>
+<span class="giallo-l"><span>freebsd-update -b /tmp/${BECTL_NAME} install</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>bectl unmount ${BECTL_NAME}</span></span>
+<span class="giallo-l"><span>bectl activate -t ${BECTL_NAME}</span></span>
+<span class="giallo-l"><span># reboot</span></span></code></pre>
+<p>This now reboots into the new version. NOTE the <code>-t</code> here for single time reboot.</p>
+<p>Finally if you are happy with the state of the system:</p>
+<pre class="giallo" style="color: #B392F0; background-color: #1F1F1F;"><code data-lang="plain"><span class="giallo-l"><span>export BECTL_NAME=&quot;15.1-RELEASE&quot;</span></span>
+<span class="giallo-l"><span>bectl activate ${BECTL_NAME}</span></span></code></pre>
+<p>Then proceed to follow the bootloader update section from the official documentation.</p>
+<h2 id="distribution-sets">distribution sets</h2>
+<p>Update the current system, and then reboot into it.</p>
+<pre class="giallo" style="color: #B392F0; background-color: #1F1F1F;"><code data-lang="plain"><span class="giallo-l"><span>export BECTL_NAME=&quot;$(uname -r)_$(date &#39;+%Y-%m-%d&#39;)&quot;</span></span>
+<span class="giallo-l"><span>bectl create -r ${BECTL_NAME}</span></span>
+<span class="giallo-l"><span>bectl mount ${BECTL_NAME} /tmp/${BECTL_NAME}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>pkg -c /tmp/${BECTL_NAME} upgrade</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>bectl unmount ${BECTL_NAME}</span></span>
+<span class="giallo-l"><span>bectl activate ${BECTL_NAME}</span></span>
+<span class="giallo-l"><span># reboot</span></span></code></pre>
+<p>Upgrade to 15.1</p>
+<pre class="giallo" style="color: #B392F0; background-color: #1F1F1F;"><code data-lang="plain"><span class="giallo-l"><span>export BECTL_NAME=&quot;15.1-RELEASE&quot;</span></span>
+<span class="giallo-l"><span>bectl create -r ${BECTL_NAME}</span></span>
+<span class="giallo-l"><span>bectl mount ${BECTL_NAME} /tmp/${BECTL_NAME}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>pkg -c /tmp/${BECTL_NAME} -oABI=FreeBSD:15:$(uname -p) -oOSVERSION=1501000 upgrade</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span># Resolve any failed config file merges</span></span>
+<span class="giallo-l"><span>find /tmp/${BECTL_NAME}/etc /tmp/${BECTL_NAME}/usr/local/etc -name &#39;*.pkgnew&#39; -ls</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>bectl unmount ${BECTL_NAME}</span></span>
+<span class="giallo-l"><span>bectl activate -t ${BECTL_NAME}</span></span>
+<span class="giallo-l"><span># reboot</span></span></code></pre>
+<p>Finally if you are happy with the state of the system:</p>
+<pre class="giallo" style="color: #B392F0; background-color: #1F1F1F;"><code data-lang="plain"><span class="giallo-l"><span>export BECTL_NAME=&quot;15.1-RELEASE&quot;</span></span>
+<span class="giallo-l"><span>bectl activate ${BECTL_NAME}</span></span></code></pre>
+<p>Then proceed to follow the bootloader update section from the official documentation.</p>
+
+    </div>
+</article>
+
+        </main>
+        
+        <footer>
+            
+            <div class="border"></div>
+            <div class="footer">
+                <small class="footer-left">
+                    Copyright &copy; William Brown
+                </small>
+                <small class="footer-right">
+                    Powered by <a href="https://www.getzola.org">Zola</a> | Theme <a href="https://github.com/barlog-m/oceanic-zen">Oceanic Zen</a>
+                </small>
+            </div>
+        
+        </footer>
+    
+        </div>
+    </body>
+</html>

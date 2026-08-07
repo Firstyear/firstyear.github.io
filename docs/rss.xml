@@ -7,7 +7,89 @@
       <generator>Zola</generator>
       <language>en</language>
       <atom:link href="https://fy.blackhats.net.au/rss.xml" rel="self" type="application/rss+xml"/>
-      <lastBuildDate>Thu, 23 Jul 2026 00:00:00 +0000</lastBuildDate>
+      <lastBuildDate>Fri, 07 Aug 2026 00:00:00 +0000</lastBuildDate>
+      <item>
+          <title>FreeBSD upgrades with bectl</title>
+          <pubDate>Fri, 07 Aug 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://fy.blackhats.net.au/blog/2026-08-07-freebsd-update-bectl/</link>
+          <guid>https://fy.blackhats.net.au/blog/2026-08-07-freebsd-update-bectl/</guid>
+          <description xml:base="https://fy.blackhats.net.au/blog/2026-08-07-freebsd-update-bectl/">&lt;p&gt;The default &lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;www.freebsd.org&#x2F;releases&#x2F;15.1R&#x2F;upgrading&#x2F;&quot;&gt;FreeBSD upgrade procedure&lt;&#x2F;a&gt; with
+either &lt;code&gt;freebsd-update&lt;&#x2F;code&gt; or distribution sets both operate in the same way - a boot-environment
+is created of the current system state, and then the running system is manipulated inplace
+to perform the upgrade. The created boot-environment is there in case of a failure.&lt;&#x2F;p&gt;
+&lt;p&gt;However, I have grown accustomed to transactional updates be that from Fedora Atomic (yes I&#x27;m old)
+or OpenSUSE. I would like to recreate the same experience with FreeBSD. I hope in the future that
+this process becomes official or has some nicer tooling wrapped around it in the future to make
+it more accessible to people.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;freebsd-update&quot;&gt;freebsd-update&lt;&#x2F;h2&gt;
+&lt;p&gt;Update the current system, and then reboot into it.&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #B392F0; background-color: #1F1F1F;&quot;&gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;export BECTL_NAME=&amp;quot;$(uname -r)_$(date &amp;#39;+%Y-%m-%d&amp;#39;)&amp;quot;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl create -r ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl mount ${BECTL_NAME} &#x2F;tmp&#x2F;${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;freebsd-update -b &#x2F;tmp&#x2F;${BECTL_NAME} fetch install&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl unmount ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl activate ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# reboot&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;blockquote&gt;
+&lt;p&gt;OPTIONAL: You can use &lt;code&gt;bectl activate -t ${BECTL_NAME}&lt;&#x2F;code&gt; here instead for a one-time reboot, which
+allows a slightly easier rollback path. You just need to remember to run activate again without &lt;code&gt;-t&lt;&#x2F;code&gt;
+once the reboot completes and you are happy.&lt;&#x2F;p&gt;
+&lt;&#x2F;blockquote&gt;
+&lt;p&gt;Begin the 15.1 upgrade process. Normally you need to reboot in the middle, but since we are
+doing this into a boot environment we can avoid this.&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #B392F0; background-color: #1F1F1F;&quot;&gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;export BECTL_NAME=&amp;quot;15.1-RELEASE&amp;quot;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl create -r ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl mount ${BECTL_NAME} &#x2F;tmp&#x2F;${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;freebsd-update -b &#x2F;tmp&#x2F;${BECTL_NAME} upgrade -r 15.1-RELEASE&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;freebsd-update -b &#x2F;tmp&#x2F;${BECTL_NAME} install&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# Needs to be run a second time now for the userland to be updated. Normally this&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# is where the reboot would be.&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;freebsd-update -b &#x2F;tmp&#x2F;${BECTL_NAME} install&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;pkg -c &#x2F;tmp&#x2F;${BECTL_NAME} upgrade&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;freebsd-update -b &#x2F;tmp&#x2F;${BECTL_NAME} install&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl unmount ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl activate -t ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# reboot&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;This now reboots into the new version. NOTE the &lt;code&gt;-t&lt;&#x2F;code&gt; here for single time reboot.&lt;&#x2F;p&gt;
+&lt;p&gt;Finally if you are happy with the state of the system:&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #B392F0; background-color: #1F1F1F;&quot;&gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;export BECTL_NAME=&amp;quot;15.1-RELEASE&amp;quot;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl activate ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;Then proceed to follow the bootloader update section from the official documentation.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;distribution-sets&quot;&gt;distribution sets&lt;&#x2F;h2&gt;
+&lt;p&gt;Update the current system, and then reboot into it.&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #B392F0; background-color: #1F1F1F;&quot;&gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;export BECTL_NAME=&amp;quot;$(uname -r)_$(date &amp;#39;+%Y-%m-%d&amp;#39;)&amp;quot;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl create -r ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl mount ${BECTL_NAME} &#x2F;tmp&#x2F;${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;pkg -c &#x2F;tmp&#x2F;${BECTL_NAME} upgrade&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl unmount ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl activate ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# reboot&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;Upgrade to 15.1&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #B392F0; background-color: #1F1F1F;&quot;&gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;export BECTL_NAME=&amp;quot;15.1-RELEASE&amp;quot;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl create -r ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl mount ${BECTL_NAME} &#x2F;tmp&#x2F;${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;pkg -c &#x2F;tmp&#x2F;${BECTL_NAME} -oABI=FreeBSD:15:$(uname -p) -oOSVERSION=1501000 upgrade&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# Resolve any failed config file merges&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;find &#x2F;tmp&#x2F;${BECTL_NAME}&#x2F;etc &#x2F;tmp&#x2F;${BECTL_NAME}&#x2F;usr&#x2F;local&#x2F;etc -name &amp;#39;*.pkgnew&amp;#39; -ls&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl unmount ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl activate -t ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# reboot&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;Finally if you are happy with the state of the system:&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #B392F0; background-color: #1F1F1F;&quot;&gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;export BECTL_NAME=&amp;quot;15.1-RELEASE&amp;quot;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl activate ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;Then proceed to follow the bootloader update section from the official documentation.&lt;&#x2F;p&gt;
+</description>
+      </item>
       <item>
           <title>Passkeys are single factor, and why that&#x27;s (mostly) okay</title>
           <pubDate>Thu, 23 Jul 2026 00:00:00 +0000</pubDate>
@@ -149,7 +231,7 @@ potential of the credential if taken from the password manager. Security is a sp
 &lt;p&gt;Enforce attestation on high-value accounts. This forces cryptographic verification of what Passkeys (authenticators) can be
 registered to your identity provider. This lets you audit the devices first to ensure they behave in
 a trusted manner before you let them be used as an authenticator. This way when you see the user verification
-bit you, you know and trust the authenticator really did set it properly. And more importantly that
+bit, you know and trust the authenticator really did set it properly. And more importantly that
 devices you &lt;em&gt;haven&#x27;t&lt;&#x2F;em&gt; audited aren&#x27;t allowed to be used in the first place.&lt;&#x2F;p&gt;
 &lt;p&gt;Second, audit your identity provider and ensure that even when attestation is enabled it doesn&#x27;t allow
 non-attested credentials to register (or even falsified AAGUIDs). Also audit that they send and verify
