@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+        <meta name="description" content="Firstyear&#x27;s blog">
+        
+
+        <title>
+        
+        
+          What Security Keys to Trust
+        
+        
+        </title>
+
+        
+          <link rel="alternate" type="application/rss+xml" title="RSS" href="https://fy.blackhats.net.au/rss.xml">
+        
+
+        
+            <link rel="stylesheet" href="https://fy.blackhats.net.au/theme.css">
+        
+        
+    </head>
+    <body>
+        <div class="content">
+        
+        
+            <header>
+                <div class="header-left">
+                    <a href="https:&#x2F;&#x2F;fy.blackhats.net.au" class="logo">Firstyear&#x27;s blog-a-log</a>
+                </div>
+                <div class="header-right">
+                    <nav itemscope itemtype="http://schema.org/SiteNavigationElement">
+                      <ul>
+                        
+                        
+                            
+                            <li class="nav">
+                                <a itemprop="url" href="https://fy.blackhats.net.au/blog/">
+                                    <span itemprop="name">Blog</span>
+                                </a>
+                            </li>
+                        
+                            
+                            <li class="nav">
+                                <a itemprop="url" href="https://fy.blackhats.net.au/pages/">
+                                    <span itemprop="name">Pages</span>
+                                </a>
+                            </li>
+                        
+                        
+                        <li class="nav">
+                            <a itemprop="url" href="https://github.com/firstyear">
+                                <img class="icon" src="https:&#x2F;&#x2F;fy.blackhats.net.au/icons/github.svg" alt="Github">
+                            </a>
+                        </li>
+                        
+                        <li class="nav">
+                            <a itemprop="url" href="/rss.xml">
+                                <img class="icon" src="https:&#x2F;&#x2F;fy.blackhats.net.au/rss-logo.png" alt="rss">
+                            </a>
+                        </li>
+                      </ul>
+                    </nav>
+                </div>
+            </header>
+        
+        
+        <main>
+            
+<article itemscope itemtype="http://schema.org/BlogPosting">
+    <div itemprop="headline">
+        <h1>What Security Keys to Trust</h1>
+        <div class="border"></div>
+        <time datetime="2026-08-13" class="date" itemprop="datePublished">
+            13 Aug 2026
+        </time>
+    </div>
+    <div itemprop="articleBody">
+        <p>In an earlier post, I discussed how <a href="/blog/2026-07-23-passkeys-are-single-factor/">Passkeys were single factor</a>
+and why that was mostly okay. Today, I want to go over the other side of this in more detail - what
+happens when you have stronger requirements around the Passkeys that can be used in your environment,
+and how you can make informed decisions about what devices to deploy.</p>
+<h2 id="tl-dr">TL;DR</h2>
+<p>If you want the "easy-path" answer, where myself and the <a rel="external" href="https://github.com/kanidm/webauthn-rs">Kanidm + Webauthn-RS</a>
+developers have already performed the assessment for you:</p>
+<ul>
+<li>Yubikeys are the <strong>gold standard</strong> - nothing else compares.</li>
+<li>You must enforce attestation in your IDP, limited to the <a rel="external" href="https://support.yubico.com/s/article/YubiKey-hardware-FIDO2-AAGUIDs">AAGUIDs</a> of your selected devices.</li>
+<li>Check your IDP and attempt to enroll a device which is <em>not</em> a yubikey, and ensure it is rejected.</li>
+</ul>
+<h2 id="what-is-the-process">What Is The Process?</h2>
+<p>The device needs to be assessed for trustworthiness. There are two major categories.</p>
+<ul>
+<li>Assess the physical security and ease of use of the device.</li>
+<li>Assess the technical security of the device, including vendor responses.</li>
+</ul>
+<p>Then you need to assess your IDP is capable of supporting your chosen devices.</p>
+<ul>
+<li>Assess that your IDP for enforcement</li>
+</ul>
+<blockquote>
+<p>NOTE: FIDO have their own <a rel="external" href="https://fidoalliance.org/certification/authenticator-certification-levels/">certifications</a>.
+For a similar level of validation to this checklist, you need to use FIDO L2 or higher devices.</p>
+</blockquote>
+<h2 id="physical-security">Physical Security</h2>
+<p>Security keys being a physical item have to go through distribution processes that software
+implementations do not have to. This includes manufacturing, distribution, and being present
+with the user in the world. Because of this the physical security of the device is very important to
+establish trust.</p>
+<p>Checklist:</p>
+<ul>
+<li><input disabled="" type="checkbox"/>
+Does the vendor document their manufacturing and security processes?</li>
+<li><input disabled="" type="checkbox"/>
+Is the device shipped in tamper evident packaging?</li>
+<li><input disabled="" type="checkbox"/>
+Is the device itself tamper evident?</li>
+<li><input disabled="" type="checkbox"/>
+Can the device withstand physical use?</li>
+<li><input disabled="" type="checkbox"/>
+Is the device easy to interact with physically? (e.g. the interaction button works everytime it is pressed)</li>
+</ul>
+<h2 id="technical-security">Technical Security</h2>
+<p>The cryptographic and software elements of the device are just as important as the physical ones. Since
+the device will be inside a machine that <em>may</em> itself end up compromised, or the device may be stolen
+then it must be able to withstand software attacks as well.</p>
+<p>Checklist:</p>
+<ul>
+<li><input disabled="" type="checkbox"/>
+Does the device use a secure enclave for cryptographic key storage?</li>
+<li><input disabled="" type="checkbox"/>
+Are there known software attacks against the device?</li>
+<li><input disabled="" type="checkbox"/>
+Does the vendor have a positive track record of responding to security issues?</li>
+</ul>
+<h2 id="idp-assessment">IDP Assessment</h2>
+<p>Webauthn (Passkeys) are a Trust-On-First-Use (TOFU) system. This means that the user will enroll the device
+without a centralised provisioning step. Because of this, your IDP needs to be capable of enforcing
+that only your selected devices can be enrolled. This validation process is called "attestation" and
+relies on devices having a vendor cryptographic root of trust embeded during manufacturing that can not
+be tampered with.</p>
+<ul>
+<li><input disabled="" type="checkbox"/>
+The IDP allows attestation of enrolled Passkeys/FIDO2 devices.</li>
+<li><input disabled="" type="checkbox"/>
+Attestation can be limited to specific device AAGUIDs and/or manufacturer certificate authorities.</li>
+<li><input disabled="" type="checkbox"/>
+The IDP will reject non-conforming devices (e.g. a device with an incorrect AAGUID or signed by an alternate CA)</li>
+</ul>
+<blockquote>
+<p>HINT: Most manufactures will publish their AAGUIDs, such as <a rel="external" href="https://support.yubico.com/s/article/YubiKey-hardware-FIDO2-AAGUIDs">Yubico</a>.
+Alternately you can search the <a rel="external" href="https://opotonniee.github.io/fido-mds-explorer/">FIDO MDS</a> to find device AAGUIDs.</p>
+</blockquote>
+<h2 id="conclusion">Conclusion</h2>
+<p>Following this checklist will then let you assess your devices, build trust in them, and ensure that
+only the approved security keys are used with your IDP in your environment.</p>
+
+    </div>
+</article>
+
+        </main>
+        
+        <footer>
+            
+            <div class="border"></div>
+            <div class="footer">
+                <small class="footer-left">
+                    Copyright &copy; William Brown
+                </small>
+                <small class="footer-right">
+                    Powered by <a href="https://www.getzola.org">Zola</a> | Theme <a href="https://github.com/barlog-m/oceanic-zen">Oceanic Zen</a>
+                </small>
+            </div>
+        
+        </footer>
+    
+        </div>
+    </body>
+</html>

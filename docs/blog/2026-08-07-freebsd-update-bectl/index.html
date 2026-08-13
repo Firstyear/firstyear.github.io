@@ -40,15 +40,15 @@
                         
                             
                             <li class="nav">
-                                <a itemprop="url" href="https://fy.blackhats.net.au/pages/">
-                                    <span itemprop="name">Pages</span>
+                                <a itemprop="url" href="https://fy.blackhats.net.au/blog/">
+                                    <span itemprop="name">Blog</span>
                                 </a>
                             </li>
                         
                             
                             <li class="nav">
-                                <a itemprop="url" href="https://fy.blackhats.net.au/blog/">
-                                    <span itemprop="name">Blog</span>
+                                <a itemprop="url" href="https://fy.blackhats.net.au/pages/">
+                                    <span itemprop="name">Pages</span>
                                 </a>
                             </li>
                         
@@ -82,14 +82,14 @@
     </div>
     <div itemprop="articleBody">
         <p>The default <a rel="external" href="https://www.freebsd.org/releases/15.1R/upgrading/">FreeBSD upgrade procedure</a> with
-either <code>freebsd-update</code> or distribution sets both operate in the same way - a boot-environment
+either distribution sets or package base both operate in the same way - a boot-environment
 is created of the current system state, and then the running system is manipulated inplace
 to perform the upgrade. The created boot-environment is there in case of a failure.</p>
 <p>However, I have grown accustomed to transactional updates be that from Fedora Atomic (yes I'm old)
 or OpenSUSE. I would like to recreate the same experience with FreeBSD. I hope in the future that
 this process becomes official or has some nicer tooling wrapped around it in the future to make
 it more accessible to people.</p>
-<h2 id="freebsd-update">freebsd-update</h2>
+<h2 id="distribution-sets">distribution sets</h2>
 <p>Update the current system, and then reboot into it.</p>
 <pre class="giallo" style="color: #B392F0; background-color: #1F1F1F;"><code data-lang="plain"><span class="giallo-l"><span>export BECTL_NAME=&quot;$(uname -r)_$(date &#39;+%Y-%m-%d&#39;)&quot;</span></span>
 <span class="giallo-l"><span>bectl create -r ${BECTL_NAME}</span></span>
@@ -127,7 +127,7 @@ doing this into a boot environment we can avoid this.</p>
 <pre class="giallo" style="color: #B392F0; background-color: #1F1F1F;"><code data-lang="plain"><span class="giallo-l"><span>export BECTL_NAME=&quot;15.1-RELEASE&quot;</span></span>
 <span class="giallo-l"><span>bectl activate ${BECTL_NAME}</span></span></code></pre>
 <p>Then proceed to follow the bootloader update section from the official documentation.</p>
-<h2 id="distribution-sets">distribution sets</h2>
+<h2 id="package-base">package base</h2>
 <p>Update the current system, and then reboot into it.</p>
 <pre class="giallo" style="color: #B392F0; background-color: #1F1F1F;"><code data-lang="plain"><span class="giallo-l"><span>export BECTL_NAME=&quot;$(uname -r)_$(date &#39;+%Y-%m-%d&#39;)&quot;</span></span>
 <span class="giallo-l"><span>bectl create -r ${BECTL_NAME}</span></span>

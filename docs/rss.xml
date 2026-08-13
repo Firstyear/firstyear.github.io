@@ -7,7 +7,93 @@
       <generator>Zola</generator>
       <language>en</language>
       <atom:link href="https://fy.blackhats.net.au/rss.xml" rel="self" type="application/rss+xml"/>
-      <lastBuildDate>Fri, 07 Aug 2026 00:00:00 +0000</lastBuildDate>
+      <lastBuildDate>Thu, 13 Aug 2026 00:00:00 +0000</lastBuildDate>
+      <item>
+          <title>What Security Keys to Trust</title>
+          <pubDate>Thu, 13 Aug 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://fy.blackhats.net.au/blog/2026-08-13-what-security-key-to-trust/</link>
+          <guid>https://fy.blackhats.net.au/blog/2026-08-13-what-security-key-to-trust/</guid>
+          <description xml:base="https://fy.blackhats.net.au/blog/2026-08-13-what-security-key-to-trust/">&lt;p&gt;In an earlier post, I discussed how &lt;a href=&quot;&#x2F;blog&#x2F;2026-07-23-passkeys-are-single-factor&#x2F;&quot;&gt;Passkeys were single factor&lt;&#x2F;a&gt;
+and why that was mostly okay. Today, I want to go over the other side of this in more detail - what
+happens when you have stronger requirements around the Passkeys that can be used in your environment,
+and how you can make informed decisions about what devices to deploy.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;tl-dr&quot;&gt;TL;DR&lt;&#x2F;h2&gt;
+&lt;p&gt;If you want the &quot;easy-path&quot; answer, where myself and the &lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;github.com&#x2F;kanidm&#x2F;webauthn-rs&quot;&gt;Kanidm + Webauthn-RS&lt;&#x2F;a&gt;
+developers have already performed the assessment for you:&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;Yubikeys are the &lt;strong&gt;gold standard&lt;&#x2F;strong&gt; - nothing else compares.&lt;&#x2F;li&gt;
+&lt;li&gt;You must enforce attestation in your IDP, limited to the &lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;support.yubico.com&#x2F;s&#x2F;article&#x2F;YubiKey-hardware-FIDO2-AAGUIDs&quot;&gt;AAGUIDs&lt;&#x2F;a&gt; of your selected devices.&lt;&#x2F;li&gt;
+&lt;li&gt;Check your IDP and attempt to enroll a device which is &lt;em&gt;not&lt;&#x2F;em&gt; a yubikey, and ensure it is rejected.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;h2 id=&quot;what-is-the-process&quot;&gt;What Is The Process?&lt;&#x2F;h2&gt;
+&lt;p&gt;The device needs to be assessed for trustworthiness. There are two major categories.&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;Assess the physical security and ease of use of the device.&lt;&#x2F;li&gt;
+&lt;li&gt;Assess the technical security of the device, including vendor responses.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;Then you need to assess your IDP is capable of supporting your chosen devices.&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;Assess that your IDP for enforcement&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;blockquote&gt;
+&lt;p&gt;NOTE: FIDO have their own &lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;fidoalliance.org&#x2F;certification&#x2F;authenticator-certification-levels&#x2F;&quot;&gt;certifications&lt;&#x2F;a&gt;.
+For a similar level of validation to this checklist, you need to use FIDO L2 or higher devices.&lt;&#x2F;p&gt;
+&lt;&#x2F;blockquote&gt;
+&lt;h2 id=&quot;physical-security&quot;&gt;Physical Security&lt;&#x2F;h2&gt;
+&lt;p&gt;Security keys being a physical item have to go through distribution processes that software
+implementations do not have to. This includes manufacturing, distribution, and being present
+with the user in the world. Because of this the physical security of the device is very important to
+establish trust.&lt;&#x2F;p&gt;
+&lt;p&gt;Checklist:&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;input disabled=&quot;&quot; type=&quot;checkbox&quot;&#x2F;&gt;
+Does the vendor document their manufacturing and security processes?&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;input disabled=&quot;&quot; type=&quot;checkbox&quot;&#x2F;&gt;
+Is the device shipped in tamper evident packaging?&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;input disabled=&quot;&quot; type=&quot;checkbox&quot;&#x2F;&gt;
+Is the device itself tamper evident?&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;input disabled=&quot;&quot; type=&quot;checkbox&quot;&#x2F;&gt;
+Can the device withstand physical use?&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;input disabled=&quot;&quot; type=&quot;checkbox&quot;&#x2F;&gt;
+Is the device easy to interact with physically? (e.g. the interaction button works everytime it is pressed)&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;h2 id=&quot;technical-security&quot;&gt;Technical Security&lt;&#x2F;h2&gt;
+&lt;p&gt;The cryptographic and software elements of the device are just as important as the physical ones. Since
+the device will be inside a machine that &lt;em&gt;may&lt;&#x2F;em&gt; itself end up compromised, or the device may be stolen
+then it must be able to withstand software attacks as well.&lt;&#x2F;p&gt;
+&lt;p&gt;Checklist:&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;input disabled=&quot;&quot; type=&quot;checkbox&quot;&#x2F;&gt;
+Does the device use a secure enclave for cryptographic key storage?&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;input disabled=&quot;&quot; type=&quot;checkbox&quot;&#x2F;&gt;
+Are there known software attacks against the device?&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;input disabled=&quot;&quot; type=&quot;checkbox&quot;&#x2F;&gt;
+Does the vendor have a positive track record of responding to security issues?&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;h2 id=&quot;idp-assessment&quot;&gt;IDP Assessment&lt;&#x2F;h2&gt;
+&lt;p&gt;Webauthn (Passkeys) are a Trust-On-First-Use (TOFU) system. This means that the user will enroll the device
+without a centralised provisioning step. Because of this, your IDP needs to be capable of enforcing
+that only your selected devices can be enrolled. This validation process is called &quot;attestation&quot; and
+relies on devices having a vendor cryptographic root of trust embeded during manufacturing that can not
+be tampered with.&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;input disabled=&quot;&quot; type=&quot;checkbox&quot;&#x2F;&gt;
+The IDP allows attestation of enrolled Passkeys&#x2F;FIDO2 devices.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;input disabled=&quot;&quot; type=&quot;checkbox&quot;&#x2F;&gt;
+Attestation can be limited to specific device AAGUIDs and&#x2F;or manufacturer certificate authorities.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;input disabled=&quot;&quot; type=&quot;checkbox&quot;&#x2F;&gt;
+The IDP will reject non-conforming devices (e.g. a device with an incorrect AAGUID or signed by an alternate CA)&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;blockquote&gt;
+&lt;p&gt;HINT: Most manufactures will publish their AAGUIDs, such as &lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;support.yubico.com&#x2F;s&#x2F;article&#x2F;YubiKey-hardware-FIDO2-AAGUIDs&quot;&gt;Yubico&lt;&#x2F;a&gt;.
+Alternately you can search the &lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;opotonniee.github.io&#x2F;fido-mds-explorer&#x2F;&quot;&gt;FIDO MDS&lt;&#x2F;a&gt; to find device AAGUIDs.&lt;&#x2F;p&gt;
+&lt;&#x2F;blockquote&gt;
+&lt;h2 id=&quot;conclusion&quot;&gt;Conclusion&lt;&#x2F;h2&gt;
+&lt;p&gt;Following this checklist will then let you assess your devices, build trust in them, and ensure that
+only the approved security keys are used with your IDP in your environment.&lt;&#x2F;p&gt;
+</description>
+      </item>
       <item>
           <title>FreeBSD upgrades with bectl</title>
           <pubDate>Fri, 07 Aug 2026 00:00:00 +0000</pubDate>
@@ -15,14 +101,14 @@
           <link>https://fy.blackhats.net.au/blog/2026-08-07-freebsd-update-bectl/</link>
           <guid>https://fy.blackhats.net.au/blog/2026-08-07-freebsd-update-bectl/</guid>
           <description xml:base="https://fy.blackhats.net.au/blog/2026-08-07-freebsd-update-bectl/">&lt;p&gt;The default &lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;www.freebsd.org&#x2F;releases&#x2F;15.1R&#x2F;upgrading&#x2F;&quot;&gt;FreeBSD upgrade procedure&lt;&#x2F;a&gt; with
-either &lt;code&gt;freebsd-update&lt;&#x2F;code&gt; or distribution sets both operate in the same way - a boot-environment
+either distribution sets or package base both operate in the same way - a boot-environment
 is created of the current system state, and then the running system is manipulated inplace
 to perform the upgrade. The created boot-environment is there in case of a failure.&lt;&#x2F;p&gt;
 &lt;p&gt;However, I have grown accustomed to transactional updates be that from Fedora Atomic (yes I&#x27;m old)
 or OpenSUSE. I would like to recreate the same experience with FreeBSD. I hope in the future that
 this process becomes official or has some nicer tooling wrapped around it in the future to make
 it more accessible to people.&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;freebsd-update&quot;&gt;freebsd-update&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;distribution-sets&quot;&gt;distribution sets&lt;&#x2F;h2&gt;
 &lt;p&gt;Update the current system, and then reboot into it.&lt;&#x2F;p&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color: #B392F0; background-color: #1F1F1F;&quot;&gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;export BECTL_NAME=&amp;quot;$(uname -r)_$(date &amp;#39;+%Y-%m-%d&amp;#39;)&amp;quot;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl create -r ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
@@ -60,7 +146,7 @@ doing this into a boot environment we can avoid this.&lt;&#x2F;p&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color: #B392F0; background-color: #1F1F1F;&quot;&gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;export BECTL_NAME=&amp;quot;15.1-RELEASE&amp;quot;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl activate ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
 &lt;p&gt;Then proceed to follow the bootloader update section from the official documentation.&lt;&#x2F;p&gt;
-&lt;h2 id=&quot;distribution-sets&quot;&gt;distribution sets&lt;&#x2F;h2&gt;
+&lt;h2 id=&quot;package-base&quot;&gt;package base&lt;&#x2F;h2&gt;
 &lt;p&gt;Update the current system, and then reboot into it.&lt;&#x2F;p&gt;
 &lt;pre class=&quot;giallo&quot; style=&quot;color: #B392F0; background-color: #1F1F1F;&quot;&gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;export BECTL_NAME=&amp;quot;$(uname -r)_$(date &amp;#39;+%Y-%m-%d&amp;#39;)&amp;quot;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl create -r ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
