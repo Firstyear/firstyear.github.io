@@ -84,29 +84,29 @@
         <p>In an earlier post, I discussed how <a href="/blog/2026-07-23-passkeys-are-single-factor/">Passkeys were single factor</a>
 and why that was mostly okay. Today, I want to go over the other side of this in more detail - what
 happens when you have stronger requirements around the Passkeys that can be used in your environment,
-and how you can make informed decisions about what devices to deploy.</p>
+and how you can assess devices for trustworthiness?</p>
 <h2 id="tl-dr">TL;DR</h2>
 <p>If you want the "easy-path" answer, where myself and the <a rel="external" href="https://github.com/kanidm/webauthn-rs">Kanidm + Webauthn-RS</a>
 developers have already performed the assessment for you:</p>
 <ul>
 <li>Yubikeys are the <strong>gold standard</strong> - nothing else compares.</li>
 <li>You must enforce attestation in your IDP, limited to the <a rel="external" href="https://support.yubico.com/s/article/YubiKey-hardware-FIDO2-AAGUIDs">AAGUIDs</a> of your selected devices.</li>
-<li>Check your IDP and attempt to enroll a device which is <em>not</em> a yubikey, and ensure it is rejected.</li>
+<li>Check your IDP and attempt to enrol a device which is <em>not</em> a yubikey, and ensure it is rejected.</li>
 </ul>
 <h2 id="what-is-the-process">What Is The Process?</h2>
-<p>The device needs to be assessed for trustworthiness. There are two major categories.</p>
+<p>The security key needs to be assessed - there are two major categories.</p>
 <ul>
 <li>Assess the physical security and ease of use of the device.</li>
 <li>Assess the technical security of the device, including vendor responses.</li>
-</ul>
-<p>Then you need to assess your IDP is capable of supporting your chosen devices.</p>
-<ul>
-<li>Assess that your IDP for enforcement</li>
 </ul>
 <blockquote>
 <p>NOTE: FIDO have their own <a rel="external" href="https://fidoalliance.org/certification/authenticator-certification-levels/">certifications</a>.
 For a similar level of validation to this checklist, you need to use FIDO L2 or higher devices.</p>
 </blockquote>
+<p>Then you need to assess your IDP is capable of supporting your chosen devices.</p>
+<ul>
+<li>Assess that your IDP for support and policy enforcement</li>
+</ul>
 <h2 id="physical-security">Physical Security</h2>
 <p>Security keys being a physical item have to go through distribution processes that software
 implementations do not have to. This includes manufacturing, distribution, and being present
@@ -119,7 +119,7 @@ Does the vendor document their manufacturing and security processes?</li>
 <li><input disabled="" type="checkbox"/>
 Is the device shipped in tamper evident packaging?</li>
 <li><input disabled="" type="checkbox"/>
-Is the device itself tamper evident?</li>
+Is the device itself tamper proof?</li>
 <li><input disabled="" type="checkbox"/>
 Can the device withstand physical use?</li>
 <li><input disabled="" type="checkbox"/>
@@ -134,23 +134,25 @@ then it must be able to withstand software attacks as well.</p>
 <li><input disabled="" type="checkbox"/>
 Does the device use a secure enclave for cryptographic key storage?</li>
 <li><input disabled="" type="checkbox"/>
+Has the vendor's firmware been hardened against software attacks?</li>
+<li><input disabled="" type="checkbox"/>
 Are there known software attacks against the device?</li>
 <li><input disabled="" type="checkbox"/>
 Does the vendor have a positive track record of responding to security issues?</li>
 </ul>
 <h2 id="idp-assessment">IDP Assessment</h2>
-<p>Webauthn (Passkeys) are a Trust-On-First-Use (TOFU) system. This means that the user will enroll the device
+<p>Webauthn (Passkeys) is a Trust-On-First-Use (TOFU) system. This means that the user will enrol the device
 without a centralised provisioning step. Because of this, your IDP needs to be capable of enforcing
-that only your selected devices can be enrolled. This validation process is called "attestation" and
+that only your selected devices can be enroled. This validation process is called "attestation" and
 relies on devices having a vendor cryptographic root of trust embeded during manufacturing that can not
 be tampered with.</p>
 <ul>
 <li><input disabled="" type="checkbox"/>
-The IDP allows attestation of enrolled Passkeys/FIDO2 devices.</li>
+The IDP allows attestation of enroled Passkeys/FIDO2 devices.</li>
 <li><input disabled="" type="checkbox"/>
 Attestation can be limited to specific device AAGUIDs and/or manufacturer certificate authorities.</li>
 <li><input disabled="" type="checkbox"/>
-The IDP will reject non-conforming devices (e.g. a device with an incorrect AAGUID or signed by an alternate CA)</li>
+The IDP will reject non-conforming devices (e.g. a device with an incorrect AAGUID or signed by an alternate CA). It is <strong>CRITICAL</strong> you test this step, as we have found IDPs that even with an AAGUID filter list, still allow all devices to enrol.</li>
 </ul>
 <blockquote>
 <p>HINT: Most manufactures will publish their AAGUIDs, such as <a rel="external" href="https://support.yubico.com/s/article/YubiKey-hardware-FIDO2-AAGUIDs">Yubico</a>.
