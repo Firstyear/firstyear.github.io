@@ -7,7 +7,56 @@
       <generator>Zola</generator>
       <language>en</language>
       <atom:link href="https://fy.blackhats.net.au/rss.xml" rel="self" type="application/rss+xml"/>
-      <lastBuildDate>Thu, 13 Aug 2026 00:00:00 +0000</lastBuildDate>
+      <lastBuildDate>Mon, 30 Nov 2026 00:00:00 +0000</lastBuildDate>
+      <item>
+          <title>Kanidm Status Update</title>
+          <pubDate>Mon, 30 Nov 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://fy.blackhats.net.au/blog/2026-11-30-kanidm-update/</link>
+          <guid>https://fy.blackhats.net.au/blog/2026-11-30-kanidm-update/</guid>
+          <description xml:base="https://fy.blackhats.net.au/blog/2026-11-30-kanidm-update/">&lt;p&gt;Over the last year, I feel like that I&#x27;ve been quite inconsistent about communication about
+Kanidm, where our priorities are, and what we are working toward. I think a lot of
+that comes down to personal matters that I want to just bring up briefly before I lay out what we
+are looking at next.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;feelings&quot;&gt;Feelings&lt;&#x2F;h2&gt;
+&lt;p&gt;I don&#x27;t often talk my feelings or emotions in public either via mastodon or this blog. This is mostly
+out of a desire for privacy and that for me I feel it&#x27;s important to have boundaries in our lives.&lt;&#x2F;p&gt;
+&lt;p&gt;I think like many in opensource, this year has been emotionally draining for me. Yep, we all know
+what I&#x27;m about to say next - it&#x27;s because of AI.&lt;&#x2F;p&gt;
+&lt;p&gt;People have described the issues with AI at length - I won&#x27;t repeat them here.&lt;&#x2F;p&gt;
+&lt;p&gt;This year due to AI promoters and users, I have had to shoulder a greater amount of emotional labour
+than at any other time in my career. It has drained my time, energy and motivation.&lt;&#x2F;p&gt;
+&lt;p&gt;When I created Kanidm it was always about people. I saw other identity projects refuse to acknowledge
+domestic violence and the harm it caused women, the pain software caused to the transgender community,
+and the feeling of rejection it caused to persons from diverse cultural backgrounds.&lt;&#x2F;p&gt;
+&lt;p&gt;To me software is a deeply human activity that relies on thought, care, and creativity. To have my
+emotions drained so thoroughly has create a burden on me that is mostly unseen. But this has taken
+away from both myself and our team and made it appear that progress in Kanidm has slowed down.&lt;&#x2F;p&gt;
+&lt;p&gt;Most of all when people continue to try to force AI onto myself and Kanidm without understanding the
+values that underpin this project and it&#x27;s community, they don&#x27;t realise the harm that it causes to
+the people behind the screens.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;future&quot;&gt;Future&lt;&#x2F;h2&gt;
+&lt;p&gt;However I think it&#x27;s important we try to bring things back to those foundations Kanidm started from.&lt;&#x2F;p&gt;
+&lt;p&gt;Recently I had a call with another member of the project about how I planned to handle post-quantum
+cryptograhy in OAuth2. They said &quot;they could sense my excitement and enthusiasm&quot; for what I had
+designed. Even for myself it was the first time I was motivated to develop something new
+and interesting for Kanidm for quite a while.&lt;&#x2F;p&gt;
+&lt;p&gt;So this will be the major goal for v1.13 - the foundation of post-quantum cryptography support for
+Kanidm. I will be publishing some designs for this hopefully in the next week, as well as how this
+ties into other long term goals (Kerberos might be related, which should scare everyone).&lt;&#x2F;p&gt;
+&lt;p&gt;Following this v1.14 will be a &quot;tick&quot; release - no new features. I have already begun to draft a list
+of pain points that have hindered contributors and I want to address them to lower the barrier
+to entry. Like any project we have accumulated tech debt and it&#x27;s time to pay the loan-blåhaj.&lt;&#x2F;p&gt;
+&lt;p&gt;I also want to ask for assistance from our community with our website, mastodon, and matrix. I think
+this has been something that we haven&#x27;t done well compared to other projects.
+However I know that our community has so many great people in with the skills that could help us here.
+So please let us know if you want to assist.&lt;&#x2F;p&gt;
+&lt;p&gt;I want to finish by saying that even after all the pain that AI has caused to us and opensource, we
+still need communities like Kanidm where we put humans first - where we continue to show kindness
+and respect to each other. Where every day we value our creativity and encourgae one another.&lt;&#x2F;p&gt;
+&lt;p&gt;Thanks for being the best group of crabs I could have asked for ❤️🦀&lt;&#x2F;p&gt;
+</description>
+      </item>
       <item>
           <title>What Security Keys to Trust</title>
           <pubDate>Thu, 13 Aug 2026 00:00:00 +0000</pubDate>
@@ -164,7 +213,7 @@ doing this into a boot environment we can avoid this.&lt;&#x2F;p&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl create -r ${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;bectl mount ${BECTL_NAME} &#x2F;tmp&#x2F;${BECTL_NAME}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;&#x2F;span&gt;
-&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;pkg -c &#x2F;tmp&#x2F;${BECTL_NAME} -oABI=FreeBSD:15:$(uname -p) -oOSVERSION=1501000 upgrade&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;pkg-static -c &#x2F;tmp&#x2F;${BECTL_NAME} -oABI=FreeBSD:15:$(uname -p) -oOSVERSION=1501000 upgrade&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;&#x2F;span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;# Resolve any failed config file merges&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;find &#x2F;tmp&#x2F;${BECTL_NAME}&#x2F;etc &#x2F;tmp&#x2F;${BECTL_NAME}&#x2F;usr&#x2F;local&#x2F;etc -name &amp;#39;*.pkgnew&amp;#39; -ls&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;

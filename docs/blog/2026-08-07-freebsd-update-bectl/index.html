@@ -143,7 +143,7 @@ doing this into a boot environment we can avoid this.</p>
 <span class="giallo-l"><span>bectl create -r ${BECTL_NAME}</span></span>
 <span class="giallo-l"><span>bectl mount ${BECTL_NAME} /tmp/${BECTL_NAME}</span></span>
 <span class="giallo-l"></span>
-<span class="giallo-l"><span>pkg -c /tmp/${BECTL_NAME} -oABI=FreeBSD:15:$(uname -p) -oOSVERSION=1501000 upgrade</span></span>
+<span class="giallo-l"><span>pkg-static -c /tmp/${BECTL_NAME} -oABI=FreeBSD:15:$(uname -p) -oOSVERSION=1501000 upgrade</span></span>
 <span class="giallo-l"></span>
 <span class="giallo-l"><span># Resolve any failed config file merges</span></span>
 <span class="giallo-l"><span>find /tmp/${BECTL_NAME}/etc /tmp/${BECTL_NAME}/usr/local/etc -name &#39;*.pkgnew&#39; -ls</span></span>
