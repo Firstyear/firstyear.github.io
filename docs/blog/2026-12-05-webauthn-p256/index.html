@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+        <meta name="description" content="Firstyear&#x27;s blog">
+        
+
+        <title>
+        
+        
+          Webauthn and ECDSA P-256
+        
+        
+        </title>
+
+        
+          <link rel="alternate" type="application/rss+xml" title="RSS" href="https://fy.blackhats.net.au/rss.xml">
+        
+
+        
+            <link rel="stylesheet" href="https://fy.blackhats.net.au/theme.css">
+        
+        
+    </head>
+    <body>
+        <div class="content">
+        
+        
+            <header>
+                <div class="header-left">
+                    <a href="https:&#x2F;&#x2F;fy.blackhats.net.au" class="logo">Firstyear&#x27;s blog-a-log</a>
+                </div>
+                <div class="header-right">
+                    <nav itemscope itemtype="http://schema.org/SiteNavigationElement">
+                      <ul>
+                        
+                        
+                            
+                            <li class="nav">
+                                <a itemprop="url" href="https://fy.blackhats.net.au/blog/">
+                                    <span itemprop="name">Blog</span>
+                                </a>
+                            </li>
+                        
+                            
+                            <li class="nav">
+                                <a itemprop="url" href="https://fy.blackhats.net.au/pages/">
+                                    <span itemprop="name">Pages</span>
+                                </a>
+                            </li>
+                        
+                        
+                        <li class="nav">
+                            <a itemprop="url" href="https://github.com/firstyear">
+                                <img class="icon" src="https:&#x2F;&#x2F;fy.blackhats.net.au/icons/github.svg" alt="Github">
+                            </a>
+                        </li>
+                        
+                        <li class="nav">
+                            <a itemprop="url" href="/rss.xml">
+                                <img class="icon" src="https:&#x2F;&#x2F;fy.blackhats.net.au/rss-logo.png" alt="rss">
+                            </a>
+                        </li>
+                      </ul>
+                    </nav>
+                </div>
+            </header>
+        
+        
+        <main>
+            
+<article itemscope itemtype="http://schema.org/BlogPosting">
+    <div itemprop="headline">
+        <h1>Webauthn and ECDSA P-256</h1>
+        <div class="border"></div>
+        <time datetime="2026-12-05" class="date" itemprop="datePublished">
+            05 Dec 2026
+        </time>
+    </div>
+    <div itemprop="articleBody">
+        <p>In the last few weeks we've had two big cryptographic announcements. One related to post-quantum
+cryptography (PQC), and one from the NSA accelerating the PQC adoption timeline.</p>
+<p>This post will discuss Webauthn and it's relation to the latter post.</p>
+<h2 id="the-news">The News</h2>
+<p>One of the better analysis of the NSA news has come from <a rel="external" href="https://words.filippo.io/nsa-advisory/">Filippo Valsorda</a>
+which discusses what <em>might</em> be the situation reading between the lines. This has been echoed
+by others, and the current speculation is that there is a potential reduction in security
+of ECDSA P256 (and all other 256 bit elliptic curves) from 128 bits to 85 bits.</p>
+<p>I am not a cryptographer so I can't comment on the validity of these claims, but it appears that
+certificate authorities including <a rel="external" href="https://letsencrypt.org/2026/12/03/crypto-algorithms.html">Let's Encrypt</a>
+are now moving from P-256 to P-384. So we can safely assume there is "something there".</p>
+<h2 id="webauthn-passkeys">Webauthn / Passkeys</h2>
+<p>Webauthn uses ECDSA P256 frequently, where the authenticator (your password manager, security key, etc)
+contain the private key and you register the public key to the relying party (identity provider). You
+then are able to sign challenges to prove your identity and posession of that private key.</p>
+<h2 id="is-webauthn-affected">Is Webauthn Affected?</h2>
+<p>Yes it is - but the need to rush is not quite as important.</p>
+<p>For certificate authorities their public keys are really public - they are out in the open, on
+end user devices for validation of certificates. If you can derive the private key from the public
+key of a certificate authority, you would be able to forge certificates.</p>
+<p>However in Webauthn while we refer to the public key as ... well public - it's not actually "that public".</p>
+<p>Communication to the identity provider should be performed over TLS - this is already protected by
+PQC key exchange, and will benefit from the certificate authority changes mentioned aboved.</p>
+<p>But that means that the public key you enrol will only be seen by you and the identity provider. It isn't
+on public display meaning that the number of opportunities for an attacker to get that public key
+and then derive your private key are far lower.</p>
+<p>In other words, only you and the identity provider should ever see the public key. And only your
+authenticator ever has the private key. The risk of your key being derived from the public part is
+far lower (compared to a certificate authority for example).</p>
+<p>What this does change for Webauthn though is that identity provider data breaches were previously
+considered to be a "non-event" in the Webauthn world as the assumption was that possession of the
+public key would not grant an attacker any benefit. However now, the public key if leaked from an
+identity provider would then grant an attacker the ability to derive your private key and authenticate
+to that single identity provider (as each webauthn registration uses a unique key per site).</p>
+<h2 id="advice">Advice</h2>
+<h3 id="identity-providers">Identity Providers</h3>
+<ul>
+<li>Treat enroled Passkey public keys similar to a password hash - avoid logging it, secure your backups, etc.</li>
+<li>In the event of a data breach, consider revoking users weak Passkeys (EDDSA / ES256) and triggering credential reset procedures.</li>
+<li>Change your webauthn registration parameters to this preference order - <code>ES384, RS256, ES256</code>. Note that we retain ES256 here as some older devices only support this algorithm.</li>
+</ul>
+<h3 id="users">Users</h3>
+<ul>
+<li>If you are affected by a data breach, revoke and re-enrol your Passkeys. Your identity provider probably has no fucking idea about how Webauthn works so you need to protect yourself.</li>
+</ul>
+<p>It's hard as a user as the Passkey ecosystem is quite opaque and so private keys in a security key or
+password manager often don't reveal their algorithmic strength. This makes it harder for you to
+know if you need to rotate your Passkey to improve it's strength.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>Webauthn/Passkeys are not as exposed to the risks associated with the possible P256 security
+reduction due to the fact that "public keys" are secretly held by the identity provider. This
+reduces the risk of an attacker being able to derive your keys, but now shifts Passkeys to needing
+to acknowledge that identity provider breaches affect Passkey security and may require users to
+perform credential rotation.</p>
+
+    </div>
+</article>
+
+        </main>
+        
+        <footer>
+            
+            <div class="border"></div>
+            <div class="footer">
+                <small class="footer-left">
+                    Copyright &copy; William Brown
+                </small>
+                <small class="footer-right">
+                    Powered by <a href="https://www.getzola.org">Zola</a> | Theme <a href="https://github.com/barlog-m/oceanic-zen">Oceanic Zen</a>
+                </small>
+            </div>
+        
+        </footer>
+    
+        </div>
+    </body>
+</html>

@@ -7,7 +7,69 @@
       <generator>Zola</generator>
       <language>en</language>
       <atom:link href="https://fy.blackhats.net.au/rss.xml" rel="self" type="application/rss+xml"/>
-      <lastBuildDate>Mon, 30 Nov 2026 00:00:00 +0000</lastBuildDate>
+      <lastBuildDate>Sat, 05 Dec 2026 00:00:00 +0000</lastBuildDate>
+      <item>
+          <title>Webauthn and ECDSA P-256</title>
+          <pubDate>Sat, 05 Dec 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://fy.blackhats.net.au/blog/2026-12-05-webauthn-p256/</link>
+          <guid>https://fy.blackhats.net.au/blog/2026-12-05-webauthn-p256/</guid>
+          <description xml:base="https://fy.blackhats.net.au/blog/2026-12-05-webauthn-p256/">&lt;p&gt;In the last few weeks we&#x27;ve had two big cryptographic announcements. One related to post-quantum
+cryptography (PQC), and one from the NSA accelerating the PQC adoption timeline.&lt;&#x2F;p&gt;
+&lt;p&gt;This post will discuss Webauthn and it&#x27;s relation to the latter post.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;the-news&quot;&gt;The News&lt;&#x2F;h2&gt;
+&lt;p&gt;One of the better analysis of the NSA news has come from &lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;words.filippo.io&#x2F;nsa-advisory&#x2F;&quot;&gt;Filippo Valsorda&lt;&#x2F;a&gt;
+which discusses what &lt;em&gt;might&lt;&#x2F;em&gt; be the situation reading between the lines. This has been echoed
+by others, and the current speculation is that there is a potential reduction in security
+of ECDSA P256 (and all other 256 bit elliptic curves) from 128 bits to 85 bits.&lt;&#x2F;p&gt;
+&lt;p&gt;I am not a cryptographer so I can&#x27;t comment on the validity of these claims, but it appears that
+certificate authorities including &lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;letsencrypt.org&#x2F;2026&#x2F;12&#x2F;03&#x2F;crypto-algorithms.html&quot;&gt;Let&#x27;s Encrypt&lt;&#x2F;a&gt;
+are now moving from P-256 to P-384. So we can safely assume there is &quot;something there&quot;.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;webauthn-passkeys&quot;&gt;Webauthn &#x2F; Passkeys&lt;&#x2F;h2&gt;
+&lt;p&gt;Webauthn uses ECDSA P256 frequently, where the authenticator (your password manager, security key, etc)
+contain the private key and you register the public key to the relying party (identity provider). You
+then are able to sign challenges to prove your identity and posession of that private key.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;is-webauthn-affected&quot;&gt;Is Webauthn Affected?&lt;&#x2F;h2&gt;
+&lt;p&gt;Yes it is - but the need to rush is not quite as important.&lt;&#x2F;p&gt;
+&lt;p&gt;For certificate authorities their public keys are really public - they are out in the open, on
+end user devices for validation of certificates. If you can derive the private key from the public
+key of a certificate authority, you would be able to forge certificates.&lt;&#x2F;p&gt;
+&lt;p&gt;However in Webauthn while we refer to the public key as ... well public - it&#x27;s not actually &quot;that public&quot;.&lt;&#x2F;p&gt;
+&lt;p&gt;Communication to the identity provider should be performed over TLS - this is already protected by
+PQC key exchange, and will benefit from the certificate authority changes mentioned aboved.&lt;&#x2F;p&gt;
+&lt;p&gt;But that means that the public key you enrol will only be seen by you and the identity provider. It isn&#x27;t
+on public display meaning that the number of opportunities for an attacker to get that public key
+and then derive your private key are far lower.&lt;&#x2F;p&gt;
+&lt;p&gt;In other words, only you and the identity provider should ever see the public key. And only your
+authenticator ever has the private key. The risk of your key being derived from the public part is
+far lower (compared to a certificate authority for example).&lt;&#x2F;p&gt;
+&lt;p&gt;What this does change for Webauthn though is that identity provider data breaches were previously
+considered to be a &quot;non-event&quot; in the Webauthn world as the assumption was that possession of the
+public key would not grant an attacker any benefit. However now, the public key if leaked from an
+identity provider would then grant an attacker the ability to derive your private key and authenticate
+to that single identity provider (as each webauthn registration uses a unique key per site).&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;advice&quot;&gt;Advice&lt;&#x2F;h2&gt;
+&lt;h3 id=&quot;identity-providers&quot;&gt;Identity Providers&lt;&#x2F;h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Treat enroled Passkey public keys similar to a password hash - avoid logging it, secure your backups, etc.&lt;&#x2F;li&gt;
+&lt;li&gt;In the event of a data breach, consider revoking users weak Passkeys (EDDSA &#x2F; ES256) and triggering credential reset procedures.&lt;&#x2F;li&gt;
+&lt;li&gt;Change your webauthn registration parameters to this preference order - &lt;code&gt;ES384, RS256, ES256&lt;&#x2F;code&gt;. Note that we retain ES256 here as some older devices only support this algorithm.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;h3 id=&quot;users&quot;&gt;Users&lt;&#x2F;h3&gt;
+&lt;ul&gt;
+&lt;li&gt;If you are affected by a data breach, revoke and re-enrol your Passkeys. Your identity provider probably has no fucking idea about how Webauthn works so you need to protect yourself.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;It&#x27;s hard as a user as the Passkey ecosystem is quite opaque and so private keys in a security key or
+password manager often don&#x27;t reveal their algorithmic strength. This makes it harder for you to
+know if you need to rotate your Passkey to improve it&#x27;s strength.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;conclusion&quot;&gt;Conclusion&lt;&#x2F;h2&gt;
+&lt;p&gt;Webauthn&#x2F;Passkeys are not as exposed to the risks associated with the possible P256 security
+reduction due to the fact that &quot;public keys&quot; are secretly held by the identity provider. This
+reduces the risk of an attacker being able to derive your keys, but now shifts Passkeys to needing
+to acknowledge that identity provider breaches affect Passkey security and may require users to
+perform credential rotation.&lt;&#x2F;p&gt;
+</description>
+      </item>
       <item>
           <title>Kanidm Status Update</title>
           <pubDate>Mon, 30 Nov 2026 00:00:00 +0000</pubDate>
