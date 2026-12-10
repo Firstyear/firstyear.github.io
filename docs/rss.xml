@@ -7,7 +7,303 @@
       <generator>Zola</generator>
       <language>en</language>
       <atom:link href="https://fy.blackhats.net.au/rss.xml" rel="self" type="application/rss+xml"/>
-      <lastBuildDate>Sat, 05 Dec 2026 00:00:00 +0000</lastBuildDate>
+      <lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0000</lastBuildDate>
+      <item>
+          <title>Kanidm PQC</title>
+          <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://fy.blackhats.net.au/blog/2026-12-10-kanidm-pqc/</link>
+          <guid>https://fy.blackhats.net.au/blog/2026-12-10-kanidm-pqc/</guid>
+          <description xml:base="https://fy.blackhats.net.au/blog/2026-12-10-kanidm-pqc/">&lt;p&gt;As promised, it&#x27;s time to reveal the Kanidm Post Quantum Cryptography (PQC) plan. This is a more
+informal&#x2F;casual writeup, a more &quot;formalised&quot; version is currently sitting in a private repository
+along with demonstration code.&lt;&#x2F;p&gt;
+&lt;details&gt;
+&lt;summary&gt;Background on cryptographic algorithms and PQC&lt;&#x2F;summary&gt;
+&lt;h3 id=&quot;the-categories&quot;&gt;The Categories&lt;&#x2F;h3&gt;
+&lt;p&gt;Just for completeness, let&#x27;s go over the 4 categories of cryptography that are relevant to this post.&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;Symmetric&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;Symmetric cryptography is where two parties each have a shared secret. This shared secret lets the
+parties encrypt and decrypt messages (or sign and verify in some cases). The security of this is
+dependent on two things. The encryption algorithm used and the strength of the key. Examples of
+this are HMAC (signing) and AES (encryption). Generally symmetric algorithms are very fast.&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;Asymmetric&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;Asymmetric cryptography is where one party has a private key and the other a public key. Given the
+private key you can sign or encrypt some data. Given the public key you can verify or decrypt the data. But importantly
+you can&#x27;t &lt;em&gt;forge&lt;&#x2F;em&gt; a the data if you know only the public key. Examples of this are RSA, ECDSA P-256.
+Normally these algorithms are &quot;slower&quot; than symmetric algorithms.&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;Key Exchange Mechanisms&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;If you have two parties that wish to encrypt a lot of messages between each other, you could use asymmetric
+cryptography but this has a lot of performance penalties. Instead you use a Key Exchange which uses
+asymmetric cryptography between the two parties to then arrive at the same shared secret. From here
+symmetric algorithms can be used. Importantly someone spying on the key exchange can&#x27;t derive the secret.
+Examples of this are Diffie-Hellman or Elliptic Curve Diffie-Hellman.&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;Key Derivation Function&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;A key derivation function has two steps. Expand, which takes a low-entropy input and derives a stronger
+key. Extract which takes that stronger key and given other information derives new keys. This seems
+&quot;odd&quot; but it has a lot of uses. It allows symmetric algorithms to derive unique keys periodically which
+helps to prevent some attacks. It allows keys to be used for &quot;single purposes&quot; to prevent one weakness
+affecting another key. But these algorithms also are excellent for password storage since passwords
+are a weak (low-entropy) input, and by expanding these we can have a high entropy output that we store.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;pqc&quot;&gt;PQC?!&lt;&#x2F;h2&gt;
+&lt;p&gt;Post Quantum Cryptography refers to cryptography after the existance of a quantum computer rather than a &#x27;classical one&#x27;.&lt;&#x2F;p&gt;
+&lt;p&gt;I won&#x27;t claim to understand quantum computers, but they operate in a fundamentally different way. Rather than how our current
+computers work which deterministically calculate results, a quantum computer allows expression of a problem
+and given some inputs it &quot;statisically trends to a most likely result&quot;. This makes the set of problems
+a quantum computer limited, but the problems it &lt;em&gt;can&lt;&#x2F;em&gt; solve are very different to what classical
+computers can solve.&lt;&#x2F;p&gt;
+&lt;p&gt;People who specialise in this have devised quantum algorithms that can be used to make certain mathematical
+problems easier to solve than otherwise possible on a classical computer.&lt;&#x2F;p&gt;
+&lt;p&gt;Turns out, cryptography which is based in the &quot;hardness of certain mathematical problems&quot; is one of
+those areas that a quantum computer is very good at solving. This is why we need &quot;Post Quantum Cryptography&quot;&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;algorithms that remain mathematically safe even after a quantum computer exists.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;What has been most affected is Asymmetric and Key Exchange Mechanisms. Given a quantum computer it makes it
+far easier to solve the private keys in use and then forge signaturs or solve the exchanged key. These
+are the algorithms that are most critical to update. This is where the introduction of algorithms such as ML-KEM (key exchange)
+and ML-DSA (asymmetric) have been important.&lt;&#x2F;p&gt;
+&lt;p&gt;Symmetric algorithms are somewhat affected, which has led to AES being assumed to be &quot;half as strong&quot;.
+However AES with a 256 bit key is still considered &quot;strong&quot; as 128-bits is still infeasible to attack.&lt;&#x2F;p&gt;
+&lt;p&gt;Today no quantum computer exists but the technology is developing rapidly which is why migrating now is
+important before harm comes.&lt;&#x2F;p&gt;
+&lt;p&gt;In summary:&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;Asymmetric - update soon&lt;&#x2F;li&gt;
+&lt;li&gt;Key Exchange - update soon&lt;&#x2F;li&gt;
+&lt;li&gt;Symmetric - ensure it uses 256 bit keys&lt;&#x2F;li&gt;
+&lt;li&gt;Key Derivation - safe&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;&#x2F;details&gt;
+&lt;h2 id=&quot;where-does-kanidm-use-cryptographic-elements&quot;&gt;Where Does Kanidm Use Cryptographic Elements&lt;&#x2F;h2&gt;
+&lt;p&gt;This is not a definitive list of locations we use cryptography in Kanidm, but it is the key ones (and
+ones I can think of from the top my head):&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;TLS communication from clients to the server&lt;&#x2F;li&gt;
+&lt;li&gt;MTLS Replication Authentication (x509 Certificates)&lt;&#x2F;li&gt;
+&lt;li&gt;User Authentication Token JWT Signatures&lt;&#x2F;li&gt;
+&lt;li&gt;API Token JWT Signatures&lt;&#x2F;li&gt;
+&lt;li&gt;Password Hashing&lt;&#x2F;li&gt;
+&lt;li&gt;Webauthn&#x2F;Passkey verification&lt;&#x2F;li&gt;
+&lt;li&gt;SSH-Key distribution&#x2F;storage&lt;&#x2F;li&gt;
+&lt;li&gt;OAuth2 Authorisation Code&lt;&#x2F;li&gt;
+&lt;li&gt;OAuth2 RFC9068 Access Token JWT Signatures&lt;&#x2F;li&gt;
+&lt;li&gt;OpenID Connection ID Token JWT Signatures&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;Of course we aim to move all of these to PQC algorithms, but we need to prioritise which are most
+important and at risk. These generally are the elements where they have public interaction surface
+and large impact if compromised.&lt;&#x2F;p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;NOTE: We do not believe that the current cryptographic elements in use are vulnerable. While there
+has been a lot of noise&#x2F;screaming&#x2F;assertive-bed-defecation about the topic in recent weeks, we
+have been following the advice of cryptographers who have continued to advocate for calm and methodical
+migration. Our PQC plan has been in development for months and predates the recent news.&lt;&#x2F;p&gt;
+&lt;&#x2F;blockquote&gt;
+&lt;p&gt;The high-risk items are:&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;TLS communication from clients to the server - interception of TLS would allow theft of tokens and access to PII. This also applies to harvest-now-decrypt-later risks.&lt;&#x2F;li&gt;
+&lt;li&gt;User Authentication Token JWT Signatures - ability to force a signature would allow unauthorised access to any user account.&lt;&#x2F;li&gt;
+&lt;li&gt;API Token JWT Signatures - as above.&lt;&#x2F;li&gt;
+&lt;li&gt;SSH-Key distribution&#x2F;storage - ssh keys are often published in various forms and the ability to derive their private key would allow unauthorised access to systems.&lt;&#x2F;li&gt;
+&lt;li&gt;OAuth2 Authorisation Code - the ability to forge or attack authorisation codes would allow possible forged access token grant requests letting someone access applications without permission.&lt;&#x2F;li&gt;
+&lt;li&gt;OAuth2 RFC9068 Access Token JWT Signatures - this would allow attackers to forge access token signatures which then may sent to applications to allow unauthorised access.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;The low-risk items are:&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;MTLS Replication Authentication (x509 Certificates) - while replication is a high value attack surface, the replication interfaces are on separate ip addresses and ports which allows these interfaces to be segmented reducing the attack risk.&lt;&#x2F;li&gt;
+&lt;li&gt;Password Hashing - current password hashes are key-derivation-functions and there are no known PQC risks against the algorithm we use (argon2id).&lt;&#x2F;li&gt;
+&lt;li&gt;Webauthn&#x2F;Passkey verification - the public-keys used in Webauthn are not &quot;public&quot;. During registration they are stored privately in Kanidm. This reduces the ability for an attacker to access these public keys and attack them. For more see &lt;a href=&quot;&#x2F;blog&#x2F;2026-12-05-webauthn-p256&#x2F;&quot;&gt;my previous post - Webauthn and ECDSA P-256&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
+&lt;li&gt;OpenID Connection ID Token JWT Signatures - ID Token signatures are functionally useless. ID Tokens are delivered by HTTPS after an authorisation code grant, and since ID tokens aren&#x27;t forwarded the security of the signing key is not important. An ID token with alg=none would be secure, even per the &lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;openid.net&#x2F;specs&#x2F;openid-connect-core-1_0.html#IDToken&quot;&gt;OpenID Connect Specification&lt;&#x2F;a&gt;.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;blockquote&gt;
+&lt;p&gt;low-risk doesn&#x27;t mean &quot;we are ignoring them&quot;. It means we want to address the other areas &lt;em&gt;first&lt;&#x2F;em&gt; before these.&lt;&#x2F;p&gt;
+&lt;&#x2F;blockquote&gt;
+&lt;p&gt;Knowing this, let&#x27;s go through the high risk items.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;tls&quot;&gt;TLS&lt;&#x2F;h2&gt;
+&lt;p&gt;There are two dimensions to TLS - Key Exchange and the Asymmetric cryptography used in certificates.&lt;&#x2F;p&gt;
+&lt;p&gt;We continue to update our TLS library (rustls) frequently and this already supports PQC Key Exchange.&lt;&#x2F;p&gt;
+&lt;p&gt;The certificates we use are dependent on certificate authorities and while we do not support ML-DSA yet
+we will as soon as possible. The changes required for us to support this are minimal.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;ssh-keys&quot;&gt;SSH-Keys&lt;&#x2F;h2&gt;
+&lt;p&gt;SSH Keys are Asymmetric so it&#x27;s important we allow people to use ML-DSA keys. We will support these
+as part of the 1.13 release.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;oauth2-authorisation-code&quot;&gt;OAuth2 Authorisation Code&lt;&#x2F;h2&gt;
+&lt;p&gt;This previously used AES-128-GCM which we have now upgraded to AES-256-GCM.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;user-authentication-tokens-oauth2-access-tokens-api-tokens&quot;&gt;User Authentication Tokens &#x2F; OAuth2 Access Tokens &#x2F; API Tokens&lt;&#x2F;h2&gt;
+&lt;p&gt;This is the majority of the work that we will need to perform. Currently our User Authentication Tokens (UAT)
+and OAuth2 Access Tokens (AT) are both JWTs that are signed with ECDSA P-256. It would be easy to say
+&quot;just move to ML-DSA&quot; but that overlooks some of the limitations of our current design.&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;limitations&quot;&gt;Limitations?&lt;&#x2F;h3&gt;
+&lt;p&gt;Yes limitations. See for a long time we have had a problem. Since AT were JWTs they could be
+forwarded to other OAuth2 Resource Servers and then validated using the public keys. This is one
+of the reasons why we split the AT signing keys to be per-OAuth2 Client. It means that a token minted
+for say &quot;home assistant&quot; will never be valid for &quot;nextcloud&quot; since the signing keys are distinct, and
+they don&#x27;t trust each others keys.&lt;&#x2F;p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;NOTE: The unwritten part I&#x27;m writing here is that given history, OAuth2 Client implementations
+generally aren&#x27;t to be trusted to do the right thing. &lt;code&gt;alg=none&lt;&#x2F;code&gt; anyone? As a result we have written
+Kanidm to assume the OAuth2 Client won&#x27;t handle the JWT safely, so we take as many steps as possible to protect our users.&lt;&#x2F;p&gt;
+&lt;&#x2F;blockquote&gt;
+&lt;p&gt;This works for 99% of OAuth2 applications but we have a small number that &lt;em&gt;rely&lt;&#x2F;em&gt; on this and we have
+run into a lot of friction with them (caused by us, not the application here). Turns out what was
+a secure choice, also prevented certain valid use cases.&lt;&#x2F;p&gt;
+&lt;p&gt;Another example of this limitation is OAuth2 Dynamic Client Registration (DCR). This allows a local phone
+app to dynamically register to Kanidm to retrieve an access token, then forward it to an application.&lt;&#x2F;p&gt;
+&lt;p&gt;Given our current setup this would never work since the two clients (the dynamic one, and the receiving application)
+would be distinct clients so they couldn&#x27;t validate each others token signatures. But more over,
+since our tokens were JWTs it meant that PII was included in each token. So a fradulent dynamic
+client could easily just pick up a token and inspect it to learn about &quot;who you are&quot;. We don&#x27;t really
+like privacy leaks around these parts, so we didn&#x27;t implement DCR.&lt;&#x2F;p&gt;
+&lt;p&gt;But there are legitimate use cases of DCR - email clients via specs like &lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;www.ietf.org&#x2F;archive&#x2F;id&#x2F;draft-ietf-mailmaint-oauth-public-01.html&quot;&gt;OAuth2 Public&lt;&#x2F;a&gt;
+or applications like Matrix. This left us in a bit of a problem space. We couldn&#x27;t support these
+applications as it went against our project goals, but we want to support these as they have
+legitimate uses.&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;enter-pqc&quot;&gt;Enter PQC&lt;&#x2F;h3&gt;
+&lt;p&gt;So while we could just swap to ML-DSA that doesn&#x27;t solve the issue we have with these applications.
+Yes we solve the PQC problem, but we don&#x27;t solve our &lt;em&gt;usability&lt;&#x2F;em&gt; problem.&lt;&#x2F;p&gt;
+&lt;p&gt;While thinking about PQC though I was thinking about how the ML-DSA signature sizes are so much
+larger, and if there was a way to minimise these. Then the answer hit me - all these issues stem
+from one place - the fact that we use RFC9068 JWT Access Tokens.&lt;&#x2F;p&gt;
+&lt;p&gt;See both issues are rooted in this. The only reason a token has PII is because it&#x27;s a transparent
+object because of this profile. Our concerns about token forwarding only exist because we don&#x27;t
+want to create client-side key confusion.&lt;&#x2F;p&gt;
+&lt;p&gt;As a result, we are going to deprecate RFC9068 access tokens. They are not frequently used as far as
+I am aware, and most users that want the identity information just use OpenID which is a superset
+of OAuth2 anyway.&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;so-what-does-this-let-us-do&quot;&gt;So what does this let us do?&lt;&#x2F;h3&gt;
+&lt;p&gt;This means we can make both UAT&#x2F;AT opaque AES-256-GCM encrypted objects. Beside the PQC benefits, it
+re-opens the door to DCR as well as improved access token forwarding. Forwarded access tokens would
+be validated by a receiving party using RFC7662 token introspection to verify the tokens legitimacy,
+and that the receiver &lt;em&gt;is allowed to receive that token in the first place&lt;&#x2F;em&gt;.&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;deja-vu&quot;&gt;Deja-Vu!&lt;&#x2F;h3&gt;
+&lt;p&gt;It turns out that we already have a protocol like this. Just to help show how OAuth2 works:&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #B392F0; background-color: #1F1F1F;&quot;&gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌───────────────┐                                                   &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│               │     1. Authorisation       ┌───────────────┐      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│┌──────────────┼──────────Request──────────▶│               │      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;││              │                            │               │      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;││              │                            │               │      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;││ User-Agent   │                            │ Authorisation │      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;││              │                            │    Server     │      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;││          ┌───┼────────────────────────────│               │      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;││          │   │                            │               │      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;││          │   │                            │               │      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└┼──────────┼───┘                            └───────────────┘      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │          │                                     ▲  │  ▲  │        &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │  2. Authorisation                              │  │  │  │        &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │      Response                                  │  │  │  │        &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │          │                                     │  │  │  │        &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │          │                                     │  │  │ 7. Verify &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │          ▼                                     │  │  │  │Token   &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;┌┴──────────────┐                                 │  │  │  Response &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│               │        3. Access Token Request  │  │  │  │        &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│               │────Grant Type: Authorisation Code  │  │  │        &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│               │                                    │  │  │        &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│ OAuth2 Client │                                    │  │  │        &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│               │            4. Access Token         │  │  │        &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│               │◀──────────────Response─────────────┘  │  │        &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│               │                                 6. Verify│        &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;│               │                                   Token  │        &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;└─────────────┬─┘                                  Request │        &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        ▲     │                                         │  ▼        &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        │     │                              ┌──────────┴────┐      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        │     │                              │               │      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        │     └───5. Forward Access Token───▶│               │      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        │                                    │               │      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;        └───────────8. Resource Response─────│OAuth2 Resource│      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                                             │    Server     │      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                                             │               │      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                                             │               │      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                                             │               │      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;                                             └───────────────┘      &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;This is the flow diagram of the OAuth2 Authorisation Code Grant followed by an AT forward to a
+Resource Server and it&#x27;s response after verifying the token.&lt;&#x2F;p&gt;
+&lt;p&gt;What are some things we notice about this structure?&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;We have a user-agent that has proven it&#x27;s identity to the Authorisation Server in some way.&lt;&#x2F;li&gt;
+&lt;li&gt;The user-agent wants to authorise to the OAuth2 Client and delegate it an AT proving the user is authorised.&lt;&#x2F;li&gt;
+&lt;li&gt;The OAuth2 Client needs to prove it&#x27;s own identity to the Authorisation Server to get the AT.&lt;&#x2F;li&gt;
+&lt;li&gt;The delegated AT can be forwarded to other services, that inturn must prove their identity and validate the AT.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;Lets show you something similar but different:&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #B392F0; background-color: #1F1F1F;&quot;&gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; ┌───────────────┐                            ┌───────────────┐&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │               │───1. Request Token────────▶│               │&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │               │                            │               │&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │               │◀────2. Token Response──────│               │&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │  User-Agent   │                            │ Authorisation │&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │               │─3. Request Service Access─▶│    Server     │&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │               │                            │               │&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │               │◀─4. Service Token Response─│               │&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │               │                            │               │&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; └───────────────┘                            └───────────────┘&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;     │       ▲                                              │  &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; 5. Send    7.                                              │  &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; service Response                                           │  &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;  token      │                                              │  &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;     │       │                                              │  &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;     ▼       │                                              │  &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; ┌───────────┴───┐                                          │  &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │               │                                          │  &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │               │◀──┐                                      │  &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │               │   │6.                                    │  &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │    Service    │ Validate                                 │  &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │               │ Service                                  │  &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │               │   │                                      │  &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │               │───┘                                      │  &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; │               │◀───────0. Establish Service Key──────────┘  &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt; └───────────────┘                                             &lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;We can see this has similar interactions. A user-agent&#x2F;client gets a token, then using that can
+request new, forwardable tokens to other services that can be verified by that service. Not quite the
+same but pretty similar no?&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;Our user-agent proves our identity to the Authorisation Server in some way.&lt;&#x2F;li&gt;
+&lt;li&gt;We want to access the service using our AT.&lt;&#x2F;li&gt;
+&lt;li&gt;We want the service to provide it&#x27;s identity to the Authorisation Server (done via the established service key).&lt;&#x2F;li&gt;
+&lt;li&gt;Then optionally the service token could be forwarded on behalf of the user.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;Have you figured it out yet?&lt;&#x2F;p&gt;
+&lt;p&gt;Yeah it&#x27;s Kerberos.&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;those-who-don-t-understand-kerberos-are-doomed-to-repeat-it-poorly&quot;&gt;Those who don&#x27;t understand Kerberos, are doomed to repeat it, poorly.&lt;&#x2F;h3&gt;
+&lt;p&gt;At the end of the day, Kerberos packs a lot of very good ideas, into a very obtuse, complex, confusing
+package. But the ideas it has are wanted even today within things like OAuth2 or even SPIFFE. But both
+of these are &quot;poor&quot; re-implementations that miss some of the important parts. That&#x27;s for another
+blog post though.&lt;&#x2F;p&gt;
+&lt;p&gt;So why can&#x27;t we take some of the ideas of Kerberos and bring them to OAuth2 on our terms, while avoiding
+the pitfalls that Kerberos has?&lt;&#x2F;p&gt;
+&lt;p&gt;And this is where PQC in Kanidm is going - defining OAuth2 Client &#x2F; Resource Server profiles
+that explicitly state what RFC&#x27;s a Client&#x2F;Service needs to support to interoperate. An explicit goal
+is that services should not need modification or custom implementation to support this change.&lt;&#x2F;p&gt;
+&lt;p&gt;For example, a dynamic client can receive an encrypted access token, but it can&#x27;t access PII or introspect that token (or validate it). All
+it can do is forward that token and refresh it if needed.&lt;&#x2F;p&gt;
+&lt;p&gt;A public client can get an access token and recieve an openid id_token, and can forward tokens but can&#x27;t recieve them.&lt;&#x2F;p&gt;
+&lt;p&gt;Confidential clients can receive tokens, verify them, and the authorisation server can make decisions
+about if the forwarding was valid or not.&lt;&#x2F;p&gt;
+&lt;p&gt;And in future we can use the OAuth2 token exchange to allow OAuth2 Clients to retrieve unique
+forwardable tokens that have limited scope compared to todays access tokens further protecting tokens
+from needing broad privileges.&lt;&#x2F;p&gt;
+&lt;p&gt;More than that, it allows us to potentially unify and make the standard Kanidm authorisation tokens
+able to request OAuth2 access tokens for forwarding, as well as having better ways for OAuth2 Clients
+to then perform client credentials grant to retrieve tokens. Service accounts API tokens can have established
+symmetric keys for other uses and then request other tokens. It opens a lot of doors if we make tokens
+opaque instead of transparent.&lt;&#x2F;p&gt;
+&lt;p&gt;Where this culminates is that we can even use these new approaches to populate credential caches with
+Kerberos tickets to allow platform level authentication to other services that are still reliant on this
+kind of authentication - while bypassing the risks of &quot;Kerberos native&quot; authentication, and limiting those
+tickets to minimum privilege.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;conclusion&quot;&gt;Conclusion&lt;&#x2F;h2&gt;
+&lt;p&gt;This may seem a bit of an informal mess, but I do have a more refined version in a private repositiory
+that I have been working on for a month or more. The planning started earlier this year. The initial
+work will be focused on OAuth2, then the UAT&#x2F;API token side. Existing tokens will still be validated, but we
+want to start to move users over to the newer formats.&lt;&#x2F;p&gt;
+&lt;p&gt;And now I better get coding ...&lt;&#x2F;p&gt;
+</description>
+      </item>
       <item>
           <title>Webauthn and ECDSA P-256</title>
           <pubDate>Sat, 05 Dec 2026 00:00:00 +0000</pubDate>
