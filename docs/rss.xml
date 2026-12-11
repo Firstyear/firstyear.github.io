@@ -32,8 +32,8 @@ this are HMAC (signing) and AES (encryption). Generally symmetric algorithms are
 &lt;li&gt;Asymmetric&lt;&#x2F;li&gt;
 &lt;&#x2F;ul&gt;
 &lt;p&gt;Asymmetric cryptography is where one party has a private key and the other a public key. Given the
-private key you can sign or encrypt some data. Given the public key you can verify or decrypt the data. But importantly
-you can&#x27;t &lt;em&gt;forge&lt;&#x2F;em&gt; a the data if you know only the public key. Examples of this are RSA, ECDSA P-256.
+private key you can sign or decrypt some data. Given the public key you can verify or encrypt the data. But importantly
+you can&#x27;t &lt;em&gt;forge&lt;&#x2F;em&gt; the data if you know only the public key. Examples of this are RSA, ECDSA P-256.
 Normally these algorithms are &quot;slower&quot; than symmetric algorithms.&lt;&#x2F;p&gt;
 &lt;ul&gt;
 &lt;li&gt;Key Exchange Mechanisms&lt;&#x2F;li&gt;
