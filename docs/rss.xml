@@ -62,10 +62,8 @@ computers can solve.&lt;&#x2F;p&gt;
 &lt;p&gt;People who specialise in this have devised quantum algorithms that can be used to make certain mathematical
 problems easier to solve than otherwise possible on a classical computer.&lt;&#x2F;p&gt;
 &lt;p&gt;Turns out, cryptography which is based in the &quot;hardness of certain mathematical problems&quot; is one of
-those areas that a quantum computer is very good at solving. This is why we need &quot;Post Quantum Cryptography&quot;&lt;&#x2F;p&gt;
-&lt;ul&gt;
-&lt;li&gt;algorithms that remain mathematically safe even after a quantum computer exists.&lt;&#x2F;li&gt;
-&lt;&#x2F;ul&gt;
+those areas that a quantum computer is very good at solving. This is why we need &quot;Post Quantum Cryptography&quot; -
+algorithms that remain mathematically safe even after a quantum computer exists.&lt;&#x2F;p&gt;
 &lt;p&gt;What has been most affected is Asymmetric and Key Exchange Mechanisms. Given a quantum computer it makes it
 far easier to solve the private keys in use and then forge signaturs or solve the exchanged key. These
 are the algorithms that are most critical to update. This is where the introduction of algorithms such as ML-KEM (key exchange)
@@ -130,10 +128,11 @@ migration. Our PQC plan has been in development for months and predates the rece
 &lt;p&gt;There are two dimensions to TLS - Key Exchange and the Asymmetric cryptography used in certificates.&lt;&#x2F;p&gt;
 &lt;p&gt;We continue to update our TLS library (rustls) frequently and this already supports PQC Key Exchange.&lt;&#x2F;p&gt;
 &lt;p&gt;The certificates we use are dependent on certificate authorities and while we do not support ML-DSA yet
-we will as soon as possible. The changes required for us to support this are minimal.&lt;&#x2F;p&gt;
+we will as soon as possible. The changes required for us to support this are minimal. In the short term
+use of RSA-3072 or ECDSA P-384 is acceptable for certificates.&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;ssh-keys&quot;&gt;SSH-Keys&lt;&#x2F;h2&gt;
 &lt;p&gt;SSH Keys are Asymmetric so it&#x27;s important we allow people to use ML-DSA keys. We will support these
-as part of the 1.13 release.&lt;&#x2F;p&gt;
+as part of the 1.13 release. It&#x27;s up to users to update their keys after that.&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;oauth2-authorisation-code&quot;&gt;OAuth2 Authorisation Code&lt;&#x2F;h2&gt;
 &lt;p&gt;This previously used AES-128-GCM which we have now upgraded to AES-256-GCM.&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;user-authentication-tokens-oauth2-access-tokens-api-tokens&quot;&gt;User Authentication Tokens &#x2F; OAuth2 Access Tokens &#x2F; API Tokens&lt;&#x2F;h2&gt;
@@ -149,7 +148,8 @@ they don&#x27;t trust each others keys.&lt;&#x2F;p&gt;
 &lt;blockquote&gt;
 &lt;p&gt;NOTE: The unwritten part I&#x27;m writing here is that given history, OAuth2 Client implementations
 generally aren&#x27;t to be trusted to do the right thing. &lt;code&gt;alg=none&lt;&#x2F;code&gt; anyone? As a result we have written
-Kanidm to assume the OAuth2 Client won&#x27;t handle the JWT safely, so we take as many steps as possible to protect our users.&lt;&#x2F;p&gt;
+Kanidm to assume the OAuth2 Client won&#x27;t handle tokens safely, so we take as many
+steps as possible to protect our users.&lt;&#x2F;p&gt;
 &lt;&#x2F;blockquote&gt;
 &lt;p&gt;This works for 99% of OAuth2 applications but we have a small number that &lt;em&gt;rely&lt;&#x2F;em&gt; on this and we have
 run into a lot of friction with them (caused by us, not the application here). Turns out what was

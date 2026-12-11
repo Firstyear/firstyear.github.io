@@ -40,15 +40,15 @@
                         
                             
                             <li class="nav">
-                                <a itemprop="url" href="https://fy.blackhats.net.au/blog/">
-                                    <span itemprop="name">Blog</span>
+                                <a itemprop="url" href="https://fy.blackhats.net.au/pages/">
+                                    <span itemprop="name">Pages</span>
                                 </a>
                             </li>
                         
                             
                             <li class="nav">
-                                <a itemprop="url" href="https://fy.blackhats.net.au/pages/">
-                                    <span itemprop="name">Pages</span>
+                                <a itemprop="url" href="https://fy.blackhats.net.au/blog/">
+                                    <span itemprop="name">Blog</span>
                                 </a>
                             </li>
                         
@@ -129,10 +129,8 @@ computers can solve.</p>
 <p>People who specialise in this have devised quantum algorithms that can be used to make certain mathematical
 problems easier to solve than otherwise possible on a classical computer.</p>
 <p>Turns out, cryptography which is based in the "hardness of certain mathematical problems" is one of
-those areas that a quantum computer is very good at solving. This is why we need "Post Quantum Cryptography"</p>
-<ul>
-<li>algorithms that remain mathematically safe even after a quantum computer exists.</li>
-</ul>
+those areas that a quantum computer is very good at solving. This is why we need "Post Quantum Cryptography" -
+algorithms that remain mathematically safe even after a quantum computer exists.</p>
 <p>What has been most affected is Asymmetric and Key Exchange Mechanisms. Given a quantum computer it makes it
 far easier to solve the private keys in use and then forge signaturs or solve the exchanged key. These
 are the algorithms that are most critical to update. This is where the introduction of algorithms such as ML-KEM (key exchange)
@@ -197,10 +195,11 @@ migration. Our PQC plan has been in development for months and predates the rece
 <p>There are two dimensions to TLS - Key Exchange and the Asymmetric cryptography used in certificates.</p>
 <p>We continue to update our TLS library (rustls) frequently and this already supports PQC Key Exchange.</p>
 <p>The certificates we use are dependent on certificate authorities and while we do not support ML-DSA yet
-we will as soon as possible. The changes required for us to support this are minimal.</p>
+we will as soon as possible. The changes required for us to support this are minimal. In the short term
+use of RSA-3072 or ECDSA P-384 is acceptable for certificates.</p>
 <h2 id="ssh-keys">SSH-Keys</h2>
 <p>SSH Keys are Asymmetric so it's important we allow people to use ML-DSA keys. We will support these
-as part of the 1.13 release.</p>
+as part of the 1.13 release. It's up to users to update their keys after that.</p>
 <h2 id="oauth2-authorisation-code">OAuth2 Authorisation Code</h2>
 <p>This previously used AES-128-GCM which we have now upgraded to AES-256-GCM.</p>
 <h2 id="user-authentication-tokens-oauth2-access-tokens-api-tokens">User Authentication Tokens / OAuth2 Access Tokens / API Tokens</h2>
@@ -216,7 +215,8 @@ they don't trust each others keys.</p>
 <blockquote>
 <p>NOTE: The unwritten part I'm writing here is that given history, OAuth2 Client implementations
 generally aren't to be trusted to do the right thing. <code>alg=none</code> anyone? As a result we have written
-Kanidm to assume the OAuth2 Client won't handle the JWT safely, so we take as many steps as possible to protect our users.</p>
+Kanidm to assume the OAuth2 Client won't handle tokens safely, so we take as many
+steps as possible to protect our users.</p>
 </blockquote>
 <p>This works for 99% of OAuth2 applications but we have a small number that <em>rely</em> on this and we have
 run into a lot of friction with them (caused by us, not the application here). Turns out what was
